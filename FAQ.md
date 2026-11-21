@@ -1,5 +1,3 @@
-# FAQ
-
 ---
 
 ### The app is blank or will not load

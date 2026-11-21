@@ -1,55 +1,111 @@
-<html><head></head><body><h1>How scores are computed</h1>
-<p>This page describes the pipeline from raw dependency scores to the numbers shown in the interface.</p>
-<hr>
-<h2>The underlying idea</h2>
-<p>Each gene has a <strong>dependency profile</strong>: a vector of scores, one per cell line, describing how much that cell line's fitness suffers when the gene is knocked out.</p>
-<p>Genes that work together tend to have similar profiles. Knock out any subunit of an essential complex and you get the same outcome, in the same cell lines. Genes that are functionally unrelated have uncorrelated profiles.</p>
-<p>HIDDENdb quantifies that similarity for every gene pair.</p>
-<hr>
-<h2>Step 1 — Correlation</h2>
-<p>For each dataset independently, a correlation matrix is computed across gene dependency profiles using <strong>Pearson's correlation</strong>.</p>
-<p>Five correlation variables are produced:</p>
+This page describes the pipeline from raw dependency scores to the numbers shown in the interface.
 
-Variable | Computed from
--- | --
-COR_Achil | Achilles 20Q4 gene dependency
-COR_logFCS | Sanger CRISPR
-COR_shRNA | shRNA (DEMETER2)
-COR_lin | Median gene dependency of clustered cell lines, Achilles 20Q4
-COR_exp | Gene expression
+---
 
+## The underlying idea
 
-<p>These bins are used to compute connectivity (below) and as model features.</p>
-<hr>
-<h2>Step 4 — Connectivity (shared partners)</h2>
-<p>For each gene pair, HIDDENdb counts how many <strong>common neighbours</strong> the two genes share — genes that are co-dependent with both.</p>
-<p>The count is computed per sigma category. For a shared gene whose two relationships fall in different categories, the <strong>lower</strong> of the two is used, so a count at "three sigma" means every shared partner interacts with both genes at that strength or above.</p>
-<p>This is what <strong>point size</strong> encodes in the plots. A large point means the pair is embedded in a shared network rather than standing alone, which is a meaningful second line of evidence: complex members share partners with each other.</p>
-<hr>
-<h2>Step 5 — Annotation features</h2>
-<p>Each pair is annotated with:</p>
-<ul>
-<li><strong>Mitochondrial class</strong> — one of six categories combining the MitoCarta3.0 and Mito-Interacting status of the two genes.</li>
-<li><strong>Chromosomal relationship</strong> — same or different chromosome. For same-chromosome pairs, the average distance between the genes is binned as lowest, low, median, high, highest or extreme, relative to the distribution of within-chromosome distances.</li>
-<li><strong>Phenotype counts</strong> — BioGRID ORCS and GWAS Catalog associations.</li>
-</ul>
-<p>Together with the correlation and connectivity variables these give a feature matrix of <strong>20 categorical (binary-encoded) and 16 numerical features</strong> per gene pair.</p>
-<hr>
-<h2>Step 6 — Modelling (development track)</h2>
-<p>Beyond the descriptive scores shown in the interface, the feature matrix supports supervised prediction of whether a pair represents a true interaction.</p>
-<p>Using the 24,558 high-confidence positive pairs and a size-matched negative set (49,558 pairs in total, 36 features, 80/20 train/test splits):</p>
-<ul>
-<li><strong>Lasso</strong> (L1-regularised logistic regression) — identifies which features carry the signal.</li>
-<li><strong>Random Forest</strong> — 84% accuracy, ROC-AUC 0.90.</li>
-<li><strong>Bayesian latent variable model</strong> — unsupervised inference of interaction likelihood, which both recovers known interactions and assigns high latent scores to a small number of previously unverified pairs.</li>
-</ul>
-<p>Across models, the Z-scores from the CRISPR screens dominate feature importance, with chromosomal and mitochondrial terms contributing as corrections rather than as primary signal.</p>
-<blockquote>
-<p>These models are a development track. The scores displayed in the current HIDDENdb interface are the descriptive Z-scores and connectivity counts described in steps 1–4, not model predictions.</p>
-</blockquote>
-<hr>
-<h2>Summary of the pipeline</h2>
-<pre><code>dependency profiles (per dataset)
+Each gene has a **dependency profile**: a vector of scores, one per cell line, describing how much that cell line's fitness suffers when the gene is knocked out.
+
+Genes that work together tend to have similar profiles. Knock out any subunit of an essential complex and you get the same outcome, in the same cell lines. Genes that are functionally unrelated have uncorrelated profiles.
+
+HIDDENdb quantifies that similarity for every gene pair.
+
+---
+
+## Step 1 — Correlation
+
+For each dataset independently, a correlation matrix is computed across gene dependency profiles using **Pearson's correlation**.
+
+Five correlation variables are produced:
+
+| Variable | Computed from |
+|---|---|
+| `COR_Achil` | Achilles 20Q4 gene dependency |
+| `COR_logFCS` | Sanger CRISPR |
+| `COR_shRNA` | shRNA (DEMETER2) |
+| `COR_lin` | Median gene dependency of **clustered** cell lines, Achilles 20Q4 |
+| `COR_exp` | Gene expression |
+
+`COR_lin` deserves a note. Instead of treating each cell line as an independent observation, cell lines are first grouped into clusters and the median dependency is taken per cluster. This reduces the influence of lineages that are heavily represented in the panel — a correlation driven entirely by, say, the many leukaemia lines will weaken, while one that holds across diverse lineages will survive. This is what the **Clustered Z-score on Achilles** column reports.
+
+---
+
+## Step 2 — Z-score standardisation
+
+Raw correlation coefficients are not comparable across datasets: different panel sizes and noise levels give different null distributions. Each correlation is therefore standardised:
+
+```
+Z = (correlation − mean) / standard deviation
+```
+
+giving `Zscore_Achil`, `Zscore_logFCS`, `Zscore_shRNA`, `Zscore_lin` and `Zscore_exp`.
+
+**A Z-score says how unusual a correlation is, not how large it is.** This matters. A Pearson r of 0.34 between DICER1 and DROSHA is modest in absolute terms, but against a null distribution centred near zero it is a strong signal — and co-dependency at that level recovers the whole miRNA biogenesis pathway. Judge hits by Z-score, not by r.
+
+The same standardisation is applied to the phenotype counts, producing `Zscore_BO` (BioGRID ORCS) and `Zscore_GC` (GWAS Catalog).
+
+---
+
+## Step 3 — Sigma categories
+
+Absolute Z-scores are binned into seven categories:
+
+| Category | Range |
+|---|---|
+| Below one sigma | \|Z\| < 1 |
+| One sigma | 1 ≤ \|Z\| < 2 |
+| Two sigma | 2 ≤ \|Z\| < 3 |
+| Three sigma | 3 ≤ \|Z\| < 4 |
+| Four sigma | 4 ≤ \|Z\| < 5 |
+| Five sigma | 5 ≤ \|Z\| < 6 |
+| Above six sigma | \|Z\| ≥ 6 |
+
+These bins are used to compute connectivity (below) and as model features.
+
+---
+
+## Step 4 — Connectivity (shared partners)
+
+For each gene pair, HIDDENdb counts how many **common neighbours** the two genes share — genes that are co-dependent with both.
+
+The count is computed per sigma category. For a shared gene whose two relationships fall in different categories, the **lower** of the two is used, so a count at "three sigma" means every shared partner interacts with both genes at that strength or above.
+
+This is what **point size** encodes in the plots. A large point means the pair is embedded in a shared network rather than standing alone, which is a meaningful second line of evidence: complex members share partners with each other.
+
+---
+
+## Step 5 — Annotation features
+
+Each pair is annotated with:
+
+- **Mitochondrial class** — one of six categories combining the MitoCarta3.0 and Mito-Interacting status of the two genes.
+- **Chromosomal relationship** — same or different chromosome. For same-chromosome pairs, the average distance between the genes is binned as lowest, low, median, high, highest or extreme, relative to the distribution of within-chromosome distances.
+- **Phenotype counts** — BioGRID ORCS and GWAS Catalog associations.
+
+Together with the correlation and connectivity variables these give a feature matrix of **20 categorical (binary-encoded) and 16 numerical features** per gene pair.
+
+---
+
+## Step 6 — Modelling (development track)
+
+Beyond the descriptive scores shown in the interface, the feature matrix supports supervised prediction of whether a pair represents a true interaction.
+
+Using the 24,558 high-confidence positive pairs and a size-matched negative set (49,558 pairs in total, 36 features, 80/20 train/test splits):
+
+- **Lasso** (L1-regularised logistic regression) — identifies which features carry the signal.
+- **Random Forest** — 84% accuracy, ROC-AUC 0.90.
+- **Bayesian latent variable model** — unsupervised inference of interaction likelihood, which both recovers known interactions and assigns high latent scores to a small number of previously unverified pairs.
+
+Across models, the Z-scores from the CRISPR screens dominate feature importance, with chromosomal and mitochondrial terms contributing as corrections rather than as primary signal.
+
+> These models are a development track. The scores displayed in the current HIDDENdb interface are the descriptive Z-scores and connectivity counts described in steps 1–4, not model predictions.
+
+---
+
+## Summary of the pipeline
+
+```
+dependency profiles (per dataset)
         ↓  Pearson correlation
 correlation matrices
         ↓  (x − mean) / sd
@@ -58,5 +114,6 @@ Z-scores  ──→  sigma categories  ──→  shared-partner counts
 annotation layers (mitochondrial, chromosomal, phenotype)
         ↓
 per-pair feature matrix  ──→  interface display  /  predictive models
-</code></pre>
-<p>See [[Interpreting results]] for how to use these numbers, and [[Data dictionary]] for column-by-column definitions.</p></body></html>
+```
+
+See [[Interpreting results]] for how to use these numbers, and [[Data dictionary]] for column-by-column definitions.
