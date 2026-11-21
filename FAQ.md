@@ -1,61 +1,61 @@
 ---
 
-### The app is blank or will not load
+### The application does not load
 
-The application sleeps when idle and takes 20–40 seconds to wake. Wait rather than reloading — reloading restarts the wake cycle. If it is still blank after a minute, reload once; if that fails, the instance may have hit its monthly usage limit.
+The application enters an idle state when not in use and requires 20–40 seconds to initialise. Reloading during this period restarts the process. If the page remains blank after a minute, reload once; persistent failure may indicate that the instance has reached its monthly usage allocation.
 
-### I changed gene but the results did not update
+### The results did not update after changing gene
 
-Recomputation takes a few seconds. The panel heading names the gene currently displayed — if it still shows the previous gene, the query is still running. Changing gene while a query is in flight can leave the table briefly out of step with the selector.
+Recomputation requires several seconds. The panel heading names the gene currently displayed; if it still reports the previous gene, the query remains in progress. Changing the selection while a query is in progress may leave the table transiently inconsistent with the selector.
 
-### My gene is not in the dropdown
+### A gene is not available in the selector
 
-The gene list comes from the Achilles dataset (18,119 genes). Genes absent from that screen cannot be queried. Check that you are using the current HGNC symbol rather than an alias or an older name.
+The gene list derives from the Achilles dataset (18,119 genes). Genes absent from that screen cannot be queried. Confirm that the current HGNC symbol is being used rather than an alias or superseded name.
 
-### Why does the Network tab show a different gene?
+### The Network tab displays a different gene
 
-The Network tab has its own **Select Gene 1** and **Select Gene 2** controls, independent of the sidebar selector used by the other tabs. Set them on that tab.
+The Network tab provides its own **Select Gene 1** and **Select Gene 2** controls, independent of the sidebar selector used by the remaining tabs. They must be set on that tab.
 
-### Why are my top hits all on the same chromosome as my query gene?
+### The highest-scoring partners are all on the query gene's chromosome
 
-This is the chromosomal proximity artefact — copy-number effects and Cas9 cutting toxicity produce correlated profiles among neighbouring genes. See [[Interpreting results]]. Cross-chromosomal hits are more reliable; for same-chromosome pairs, require support from the shRNA screen, which does not cut DNA.
+This is the chromosomal proximity artefact, arising from copy-number effects and Cas9 cutting toxicity, which produce correlated profiles among neighbouring genes. Cross-chromosomal associations are more reliable; for same-chromosome pairs, concordance in the shRNA dataset provides a control, as knockdown does not involve DNA cleavage. See [[Interpreting results]].
 
-### What counts as a good Z-score?
+### What constitutes a reliable Z-score?
 
-Above 3.5 is high confidence; 2–3.5 is a grey zone where true and false signals overlap. Reproducibility across screens matters more than the absolute value. See [[Interpreting results]].
+Values above 3.5 indicate high confidence; 2–3.5 represents an intermediate range in which true and spurious associations overlap. Reproducibility across datasets is more informative than absolute magnitude. See [[Interpreting results]].
 
-### Why does Sanger give lower scores than Achilles?
+### Why are Sanger scores lower than Achilles scores?
 
-Fewer cell lines (324 versus 800) means a noisier correlation estimate and a compressed Z-score distribution. Compare rank and quadrant rather than absolute values.
+The smaller panel (324 against 800 cell lines) yields a noisier correlation estimate and a compressed Z-score distribution. Comparison should be based on rank and quadrant rather than absolute value.
 
-### What does a negative Z-score mean?
+### What does a negative Z-score indicate?
 
-An anti-correlated dependency: the two genes' profiles move in opposite directions across cell lines. This can indicate synthetic-lethal or buffering relationships, where one gene becomes more important when the other is absent. Filter for these with the **Negative** option in the sidebar.
+An anti-correlated dependency, in which the two profiles vary in opposite directions across cell lines. This may reflect synthetic-lethal or buffering relationships, in which one gene becomes more important in the absence of the other. Such pairs can be isolated using the **Negative** option in the sidebar.
 
-### What does point size mean in the plots?
+### What does point size represent in the plots?
 
-The number of partners shared by the query gene and that candidate — the connectivity of the pair. Larger points are embedded in a shared network rather than standing alone.
+The number of partners shared by the query gene and the candidate, that is, the connectivity of the pair. Larger points indicate embedding within a shared network.
 
-### Two genes I know interact show no co-dependency. Why?
+### Two genes known to interact show no co-dependency
 
-Absence of co-dependency does not rule out interaction. Common causes: a paralog buffers the loss, so neither knockout produces a phenotype; the genes have no fitness effect in any cell line in the panel; or one gene is not covered in that dataset. See [[Interpreting results]].
+Absence of co-dependency does not exclude interaction. Common explanations include buffering by a paralog, such that neither knockout produces a phenotype; absence of a fitness effect in any cell line in the panel; or absence of one gene from the dataset in question. See [[Interpreting results]].
 
-### Can I download the full dataset?
+### Is the full dataset available for download?
 
-The sidebar **Download** button exports the current table. For bulk or programmatic access, work from the source repository: https://github.com/Bofill-De-Ros-Lab/HIDDENdb
+The sidebar **Download** control exports the current table. For bulk or programmatic access, the source repository should be used: https://github.com/Bofill-De-Ros-Lab/HIDDENdb
 
-### Why do HIDDENdb scores differ from what I get from DepMap directly?
+### Why do HIDDENdb scores differ from values obtained from DepMap directly?
 
-HIDDENdb is built on fixed dataset releases (Achilles 20Q4, Sanger 2021, shRNA 2017, expression 24Q2), not live queries. DepMap has published newer releases since. Report the HIDDENdb version alongside any score you publish. See [[Data sources]].
+HIDDENdb is constructed from fixed dataset releases (Achilles 20Q4, Sanger 2021, shRNA 2017, expression 24Q2) rather than live queries, and DepMap has issued subsequent releases. The HIDDENdb version should be reported alongside any published score. See [[Data sources]].
 
-### Does a co-dependency mean the proteins physically interact?
+### Does a co-dependency indicate physical interaction?
 
-No. Co-dependency is a statistical relationship between fitness profiles. Strong co-dependencies are enriched for predicted physical interfaces — roughly 3.7-fold for high-confidence AlphaFold3 predictions — but most reflect pathway-level organisation rather than direct contact.
+No. Co-dependency is a statistical relationship between fitness profiles. Strong co-dependencies are enriched for predicted physical interfaces, by approximately 3.7-fold for high-confidence AlphaFold3 predictions, but the majority reflect pathway-level organisation rather than direct contact.
 
-### How should I report a HIDDENdb result in a paper?
+### How should a HIDDENdb result be reported?
 
-Give the query gene, the partner, the Z-score and which dataset it came from, plus whether it reproduced across screens. Example: *"TENT4B was the top co-dependent partner of ZCCHC7 (Achilles Z = 9.8), reproduced in the Sanger dataset."* See [[Citing and contact]].
+Report the query gene, the partner, the Z-score, the source dataset, and whether the association was reproduced across datasets. For example: *"TENT4B was identified as the highest-scoring co-dependent partner of ZCCHC7 (Achilles Z = 9.8), with concordant signal in the Sanger dataset."* See [[Citing and contact]].
 
-### I found a bug or have a feature request
+### Reporting bugs and requesting features
 
-Open an issue at https://github.com/Bofill-De-Ros-Lab/HIDDENdb/issues
+Issues may be submitted at https://github.com/Bofill-De-Ros-Lab/HIDDENdb/issues

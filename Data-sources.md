@@ -30,7 +30,7 @@ These enrich each gene pair rather than contributing to the primary co-dependenc
 
 **Chromosomal position** — chromosome identity and average gene position, used to derive same-chromosome and distance categories. These exist to expose proximity artefacts.
 
-**BioGRID ORCS** (Stark et al., 2006) — CRISPR screen phenotype counts per gene. The `Count – BioGrid ORCS` column tells you how often a gene has been picked up as a hit in published screens, which is a rough proxy for how well studied and how phenotypically active it is.
+**BioGRID ORCS** (Stark et al., 2006) — CRISPR screen phenotype counts per gene. The `Count – BioGrid ORCS` column reports how frequently a gene has been identified in published screens, providing an approximate indication of how extensively it has been studied and how phenotypically active it is.
 
 **GWAS Catalog** (NHGRI-EBI; Cerezo et al., 2025) — gene-level phenotype associations, surfaced as `Count – GWAS`.
 

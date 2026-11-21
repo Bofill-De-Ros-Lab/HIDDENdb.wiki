@@ -26,7 +26,7 @@ Five correlation variables are produced:
 | `COR_lin` | Median gene dependency of **clustered** cell lines, Achilles 20Q4 |
 | `COR_exp` | Gene expression |
 
-`COR_lin` deserves a note. Instead of treating each cell line as an independent observation, cell lines are first grouped into clusters and the median dependency is taken per cluster. This reduces the influence of lineages that are heavily represented in the panel — a correlation driven entirely by, say, the many leukaemia lines will weaken, while one that holds across diverse lineages will survive. This is what the **Clustered Z-score on Achilles** column reports.
+`COR_lin` warrants particular comment. Rather than treating each cell line as an independent observation, cell lines are first grouped into clusters and the median dependency is taken per cluster. This reduces the influence of lineages that are heavily represented in the panel: an association driven predominantly by a single over-represented lineage is attenuated, whereas one holding across diverse lineages is retained. This quantity is reported in the **Clustered Z-score on Achilles** column.
 
 ---
 
@@ -40,7 +40,7 @@ Z = (correlation − mean) / standard deviation
 
 giving `Zscore_Achil`, `Zscore_logFCS`, `Zscore_shRNA`, `Zscore_lin` and `Zscore_exp`.
 
-**A Z-score says how unusual a correlation is, not how large it is.** This matters. A Pearson r of 0.34 between DICER1 and DROSHA is modest in absolute terms, but against a null distribution centred near zero it is a strong signal — and co-dependency at that level recovers the whole miRNA biogenesis pathway. Judge hits by Z-score, not by r.
+A Z-score expresses how unusual a correlation is rather than its absolute magnitude, and this distinction is consequential. A Pearson correlation of 0.34 between DICER1 and DROSHA is modest in absolute terms, but against a null distribution centred near zero it constitutes a strong signal; co-dependency at this level recovers the miRNA biogenesis pathway in its entirety. Candidates should therefore be assessed by Z-score rather than by correlation coefficient.
 
 The same standardisation is applied to the phenotype counts, producing `Zscore_BO` (BioGRID ORCS) and `Zscore_GC` (GWAS Catalog).
 
@@ -70,7 +70,7 @@ For each gene pair, HIDDENdb counts how many **common neighbours** the two genes
 
 The count is computed per sigma category. For a shared gene whose two relationships fall in different categories, the **lower** of the two is used, so a count at "three sigma" means every shared partner interacts with both genes at that strength or above.
 
-This is what **point size** encodes in the plots. A large point means the pair is embedded in a shared network rather than standing alone, which is a meaningful second line of evidence: complex members share partners with each other.
+This quantity is encoded as **point size** in the plots. A large point indicates that the pair is embedded within a shared network, which constitutes an independent line of evidence, since members of a common complex share partners with one another.
 
 ---
 

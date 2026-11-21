@@ -1,75 +1,71 @@
-A five-minute walkthrough using a real query. No installation is required — HIDDENdb runs in the browser at https://bofillderoslab.shinyapps.io/hiddendb/
+A worked example illustrating a complete query. HIDDENdb runs in the browser and requires no installation: https://bofillderoslab.shinyapps.io/hiddendb/
 
-> **First load may take 20–40 seconds.** The app sleeps when idle and has to wake up. If the page looks blank, wait rather than reloading.
+> The application enters an idle state when not in use and requires approximately 20–40 seconds to initialise. A blank page during this period is expected; reloading restarts the process.
 
 ---
 
-## 1. Pick a gene
+## 1. Select a query gene
 
-In the left sidebar, open **Select Gene** and start typing a HGNC symbol. The list filters as you type.
+In the sidebar, open **Select Gene** and enter a HGNC symbol. The list filters as characters are entered.
 
-For this walkthrough, select **ZCCHC7**.
+This example uses **ZCCHC7**.
 
-The **Chromosome** label beside the selector updates to `chr9`, confirming the query gene has been registered. The tables and plots take a few seconds to recompute after you change gene — if the panel heading still names the previous gene, the query is still running.
+The **Chromosome** field adjacent to the selector updates to `chr9`, confirming registration of the query gene. Tables and plots recompute over several seconds; if the panel heading still names the previous gene, the query remains in progress.
 
-## 2. Read the Summary table
+## 2. Examine the summary table
 
-The **Summary** tab lists every evaluated gene ranked by its relationship to your query gene, with one row per partner:
+The **Summary** tab lists all evaluated genes ranked by their relationship to the query gene:
 
-| Column | What it tells you |
+| Column | Content |
 |---|---|
-| Evaluated Gene | The candidate partner |
-| Achilles Z-score | Co-dependency strength in the Achilles CRISPR screen |
-| Sanger Z-score | The same, in the independent Sanger CRISPR screen |
-| Clustered Z-score on Achilles | Computed on cell lines grouped into clusters rather than individually |
-| Count – BioGrid ORCS | Number of CRISPR screen phenotypes recorded for that gene |
+| Evaluated Gene | Candidate partner |
+| Achilles Z-score | Co-dependency strength in the Achilles CRISPR dataset |
+| Sanger Z-score | Equivalent value in the independent Sanger CRISPR dataset |
+| Clustered Z-score on Achilles | Computed on clustered rather than individual cell lines |
+| Count – BioGrid ORCS | Number of recorded CRISPR screen phenotypes |
 | Count – GWAS | Number of GWAS Catalog phenotype associations |
-| MitoCarta3.0 Class | Mitochondrial localisation category of the gene pair |
+| MitoCarta3.0 Class | Mitochondrial localisation category of the pair |
 
-For ZCCHC7 the top rows are **TENT4B** (9.81), **C1D** (5.22), **C18orf21** (4.75), **DDX21** (4.66) and **EXOSC1** (4.58).
+For ZCCHC7 the highest-ranking partners are **TENT4B** (9.81), **C1D** (5.22), **C18orf21** (4.75), **DDX21** (4.66) and **EXOSC1** (4.58).
 
-Sort by any column with the arrows in the header, change page size with **Show N entries**, and search within the result with the **Search** box — useful when you have a specific candidate in mind and want its score rather than the top of the list.
+Columns are sortable via the header controls. Page size is set with **Show N entries**, and the **Search** field locates a specific candidate within the result, which is useful when the score of a particular gene is required rather than the top of the ranking.
 
-## 3. Check reproducibility
+## 3. Assess reproducibility
 
-A high score in one screen is a lead. A high score in two independent screens is a result.
+The **Achilles vs Sanger** tab plots each candidate by its Z-score in each dataset. Candidates in the **upper-right quadrant** score positively in both and are the most robust.
 
-Open **Achilles vs Sanger**. Each point is a candidate partner, positioned by its Z-score in each screen. Partners in the **upper-right quadrant** score positively in both and are the most robust.
+Scores are not directly comparable in magnitude between the two datasets: the Sanger panel is smaller (324 against 800 cell lines), which compresses its Z-score distribution. Assessment should therefore be based on quadrant and rank rather than on absolute agreement.
 
-Scores do not have the same scale in the two screens — Sanger has fewer cell lines (324 versus 800), so its Z-scores are compressed. Judge by quadrant and rank, not by absolute agreement.
+## 4. Examine the chromosomal distribution
 
-## 4. Look at the chromosomal distribution
+The **Achilles** tab plots every evaluated gene by chromosome against its Z-score. Two features are relevant:
 
-Open the **Achilles** tab. Every evaluated gene is plotted by chromosome, with its Z-score on the y-axis.
+- **The position of outliers.** An isolated high-scoring partner on a chromosome distinct from the query gene, as observed for TENT4B, represents the unambiguous case.
+- **The presence of a concentration on the query gene's own chromosome.** A cluster of elevated scores there generally indicates a copy-number or proximity artefact rather than a functional relationship. See [[Interpreting results]].
 
-Two things to read here:
+Point size reflects the number of partners shared by the two genes; a large point indicates embedding within a shared network. Point colour indicates prior support in BioGRID.
 
-- **Where the outliers sit.** A single high point on a distant chromosome, as TENT4B is for ZCCHC7, is the clean case.
-- **Whether there is a spike on the query gene's own chromosome.** A cluster of high scores concentrated on the query gene's chromosome usually reflects a copy-number or proximity artefact rather than biology. See [[Interpreting results]].
+Equivalent plots for the remaining datasets are provided on the **Sanger** and **shRNA** tabs.
 
-Point size reflects how many partners the two genes share — a large point is embedded in a shared network, not an isolated pair. Colour indicates whether the pair has prior support in BioGRID.
+## 5. Examine the local network
 
-Equivalent plots for the other screens are on the **Sanger** and **shRNA** tabs.
+The **Network** tab displays first-degree neighbours and shared partners as a graph. The available controls are:
 
-## 5. Explore the local network
-
-Open the **Network** tab to see first-degree neighbours and shared partners as a graph. The controls let you set:
-
-- **Number of top evaluated genes to display** — start low (15–30) and increase. Large values produce hairballs.
-- **Minimum |Achilles Z-score|** — the inclusion threshold for edges. The default of 2 is permissive; 3 or above gives a cleaner graph.
-- **Show evaluated genes** — restrict to partners shared by both selected genes (*Intersected*), to those unique to one (*Non-intersected*), or show *All*.
+- **Number of top evaluated genes to display** — values of 15–30 are recommended initially; larger values produce graphs of limited interpretability.
+- **Minimum |Achilles Z-score|** — the edge inclusion threshold. The default of 2 is permissive; values of 3 or above yield a clearer graph.
+- **Show evaluated genes** — restricts the display to partners shared by both selected genes (*Intersected*), to those unique to one (*Non-intersected*), or shows *All*.
 - **Show nodes by Achilles Z-score sign** — positive co-dependencies, negative, or both.
 
-> The Network tab has **its own gene selectors** (Gene 1 and Gene 2), independent of the sidebar selector used by the other tabs. Set them explicitly on this tab.
+> This tab provides its own gene selectors (Gene 1 and Gene 2), independent of the sidebar control used by the remaining tabs. They must be set explicitly.
 
 ## 6. Export
 
-The **Download** button in the sidebar exports the current table as a file for downstream analysis. Plots can be saved from the plot toolbar.
+The **Download** control in the sidebar exports the current table for downstream analysis. Plots may be saved from the plot toolbar.
 
 ---
 
-## Next steps
+## Further reading
 
-- [[Interface guide]] — every control and plot element in detail
-- [[Interpreting results]] — how to tell a real hit from an artefact
-- [[Data sources]] — what is actually behind the numbers
+- [[Interface guide]] — complete documentation of controls and visual encodings
+- [[Interpreting results]] — confidence thresholds and known artefacts
+- [[Data sources]] — datasets, releases and coverage
